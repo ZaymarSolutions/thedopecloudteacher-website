@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Fact-Check Studio | The Dope Cloud TeacHer</title>
+<meta name="description" content="Practice checking AI-generated claims against evidence in three fictional everyday scenarios.">
+<link rel="canonical" href="https://thedopecloudteacher.org/ai-fact-check.html">
+<link rel="icon" href="/logo.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#102743;color:#eef6ff;font:1.07rem/1.55 system-ui,sans-serif}
+header,main,footer{width:min(950px,calc(100% - 2rem));margin:auto}
+header{padding:1rem 0;display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap}
+header img{width:2rem;height:2rem;vertical-align:middle;margin-right:.4rem}
+a{color:#bee2ff}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid #ad6100;outline-offset:3px}
+header a:focus-visible,footer a:focus-visible{outline-color:#ffcd72}
+.hero{border:1px solid #597fa1;border-radius:1.3rem;background:linear-gradient(125deg,#163956,#23587e);padding:clamp(1.25rem,5vw,2.75rem)}
+.eyebrow{font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:.1rem 0}
+h1,h2,h3{line-height:1.2}h1{font-size:clamp(2rem,7vw,3.5rem);margin:.4rem 0}
+main p{max-width:68ch}
+.station{background:#f6faff;color:#102743;border-radius:1.3rem;margin:1rem 0;padding:clamp(1rem,4vw,2rem)}
+.station a{color:#164c79;font-weight:750}
+#case-title{margin:.3rem 0 .75rem}
+.claim{background:#dfedfa;border-left:.35rem solid #2b699b;border-radius:.5rem;padding:.8rem 1rem;margin:.8rem 0}
+.claim p{margin:.3rem 0}
+.evidence{display:grid;gap:.5rem;margin:.6rem 0 1rem}
+details{border:1px solid #99b7cf;background:#fff;border-radius:.65rem}
+summary{font-weight:750;cursor:pointer;min-height:44px;padding:.65rem .8rem}
+details p{margin:.25rem .8rem .8rem}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:800;margin-bottom:.35rem}
+.choices{display:grid;gap:.5rem}
+button,.course{font:inherit;font-weight:750;min-height:48px;border-radius:.65rem;border:1px solid #2a648d;padding:.65rem .85rem;cursor:pointer}
+.choices button{background:white;color:#102743;text-align:left}
+.choices button[aria-pressed="true"],.action{background:#164c79;color:white}
+.choices button[aria-pressed="true"]::after{content:" ✓"}
+.controls{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.9rem}
+.quiet{background:transparent;color:#164c79}
+#feedback:not(:empty){border-left:.32rem solid #24705b;background:#e8f5ef;padding:.7rem .9rem;margin-top:.75rem}
+#feedback[data-retry]:not(:empty){border-color:#8d6200;background:#fff3d4}
+#feedback p{margin:0}
+.course{display:inline-flex;align-items:center;text-decoration:none;background:#ffcf78;color:#102743!important;border-color:#bd8f41}
+footer{padding:.35rem 0 2rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="/"><img src="/logo.svg" alt="">The Dope Cloud TeacHer</a><a href="/discovery.html">Back to Discovery Center</a></header>
+<main>
+<section class="hero" aria-labelledby="title">
+<p class="eyebrow">Discovery Center • Free activity</p>
+<h1 id="title">AI Fact-Check Studio</h1>
+<p>You’re the editor. Open the evidence, check what an AI draft got right, and decide what you’d actually share.</p>
+<p>Three short practice cases. All examples are fictional. No account, personal information or AI service is needed. Your answers are not saved or sent.</p>
+</section>
+<section class="station" aria-label="Fact-check practice">
+<noscript><p>Turn on JavaScript to try the three cases, or use the checklist below.</p></noscript>
+<div id="game" hidden>
+<p class="eyebrow" id="step"></p>
+<h2 id="case-title" tabindex="-1"></h2>
+<p id="context"></p>
+<div class="claim"><strong>AI draft</strong><p id="claim"></p></div>
+<h3>Open the evidence</h3>
+<div id="evidence" class="evidence"></div>
+<fieldset><legend>What would you share?</legend><div id="choices" class="choices"></div></fieldset>
+<div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="controls"><button class="action" id="advance" type="button" hidden>Next case</button><button class="quiet" id="reset" type="button" hidden>Start over</button></div>
+</div>
+<section id="finish" hidden aria-labelledby="finish-title">
+<h2 id="finish-title" tabindex="-1">You checked all three drafts.</h2>
+<p>You compared current sources, kept a restriction attached to an offer, and left out a detail you couldn’t verify. These are everyday editing skills you can use with or without AI.</p>
+<button class="quiet" id="again" type="button">Try the cases again</button>
+</section>
+</section>
+<section class="station" aria-labelledby="checklist">
+<h2 id="checklist">Take this checklist with you</h2>
+<ol><li>Identify the specific detail the draft claims is true.</li><li>Open the original, current source and check the date and fine print.</li><li>Correct what you can verify. Leave out what you can’t.</li></ol>
+<p>Want more practice with prompts, privacy and verification?</p>
+<a class="course" href="/hub/courses/ai-fundamentals-everyday-ai.html">Preview Everyday AI Fundamentals</a>
+</section>
+</main>
+<footer><a href="/discovery.html">Explore the Discovery Center</a></footer>
+<script>
+(function(){
+  'use strict';
+  const cases=[
+    {
+      title:'The class that moved', context:'Your neighbor asked when and where this Saturday’s library workshop meets.',
+      claim:'The workshop starts at 10 a.m. in the East Room.',
+      evidence:[['June 4: original library flyer','Saturday workshop, 10 a.m., East Room.'],['June 8: update from the library events desk','The Saturday workshop moved to 11 a.m. in the West Room. The June 4 flyer is out of date.']],
+      choices:[['Send 10 a.m., East Room.','The first flyer is from the library, but the library explicitly replaced it. Compare the dates and read the update.'],['Send 11 a.m., West Room, and cite the update.','Exactly. When an official update specifically replaces earlier information, use its current time and location.'],['Send both times and let people choose.','Two times make it easy for someone to miss the workshop. One note explicitly corrects the other.']],
+      correct:1
+    },
+    {
+      title:'The free offer with conditions', context:'You’re writing a neighborhood post about a repair workshop.',
+      claim:'Anyone can get a free repair toolkit at the workshop. Just walk in.',
+      evidence:[['Event poster headline','Free repair toolkits at the workshop!'],['Organizer’s registration page','One toolkit per registered household while supplies last. Walk-ins are welcome to attend, but aren’t eligible for a toolkit.']],
+      choices:[['Say toolkits are free for registered households while supplies last.','Exactly. The headline is real, but the original registration page supplies two important limits.'],['Say any attendee can pick up a free toolkit.','That repeats the broad claim. Open the organizer’s registration details and check who qualifies.'],['Say everyone must register to attend.','Registration applies to the toolkit. The organizer’s page distinguishes attending the workshop from getting the kit.']],
+      correct:0
+    },
+    {
+      title:'The number nobody can source', context:'You’re preparing a short community newsletter about a volunteer cleanup.',
+      claim:'Forty volunteers removed 500 pounds of litter.',
+      evidence:[['Organizer’s recap','Forty volunteers took part. We did not weigh the litter.'],['Unsourced neighborhood repost','500 pounds removed! No original report is linked.']],
+      choices:[['Keep both numbers because the repost sounds specific.','A precise number still needs evidence. The organizer says the litter wasn’t weighed.'],['Remove both numbers from the newsletter.','Removing the estimate helps. But the organizer’s recap does independently support one of the numbers.'],['Use the 40 volunteers and leave out the weight.','Exactly. Keep the figure the organizer confirmed and omit the claim you can’t verify.']],
+      correct:2
+    }
+  ];
+  const $=id=>document.getElementById(id);
+  let index=0, solved=false;
+  function render(moveFocus){
+    const current=cases[index];
+    solved=false;
+    $('game').hidden=false;
+    $('finish').hidden=true;
+    $('reset').hidden=index===0;
+    $('advance').hidden=true;
+    $('advance').textContent=index===cases.length-1?'Finish the activity':'Next case';
+    $('feedback').textContent='';
+    $('feedback').removeAttribute('data-retry');
+    $('step').textContent='Case '+(index+1)+' of '+cases.length;
+    $('case-title').textContent=current.title;
+    $('context').textContent=current.context;
+    $('claim').textContent=current.claim;
+    $('evidence').replaceChildren(...current.evidence.map(([label,body])=>{
+      const panel=document.createElement('details'), heading=document.createElement('summary'), copy=document.createElement('p');
+      heading.textContent=label;copy.textContent=body;panel.append(heading,copy);return panel;
+    }));
+    const buttons=current.choices.map(([label,message],i)=>{
+      const button=document.createElement('button');
+      button.type='button';button.textContent=label;button.setAttribute('aria-pressed','false');
+      button.addEventListener('click',()=>{
+        buttons.forEach((item,j)=>item.setAttribute('aria-pressed',String(j===i)));
+        solved=i===current.correct;
+        $('feedback').toggleAttribute('data-retry',!solved);
+        const response=document.createElement('p');
+        response.textContent=message+(solved?'':' Try another answer.');
+        $('feedback').replaceChildren(response);
+        $('advance').hidden=!solved;
+      });
+      return button;
+    });
+    $('choices').replaceChildren(...buttons);
+    if(moveFocus)$('case-title').focus();
+  }
+  $('advance').addEventListener('click',()=>{
+    if(!solved)return;
+    if(index+1<cases.length){index++;render(true);return;}
+    $('game').hidden=true;
+    $('finish').hidden=false;
+    $('finish-title').focus();
+  });
+  function reset(){index=0;render(true);}
+  $('reset').addEventListener('click',reset);
+  $('again').addEventListener('click',reset);
+  render(false);
+}());
+</script>
+</body>
+</html>
