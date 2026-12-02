@@ -1,0 +1,58 @@
+{
+  "status": "draft-unpublished",
+  "purpose": "December instructor pilot; not a checkout or entitlement change",
+  "format": "Proposed 45-minute introductory workshops, with deeper paid levels separately scoped",
+  "courses": [
+    {
+      "id": "DCT-CLD-100",
+      "title": "Cloud Computing Without the Jargon",
+      "objectives": [
+        "Explain what the cloud is using an everyday example",
+        "Distinguish IaaS, PaaS and SaaS",
+        "Identify one customer security responsibility"
+      ],
+      "practice": "Choose a cloud service model for a neighborhood business",
+      "prerequisites": "None"
+    },
+    {
+      "id": "DCT-AI-100",
+      "title": "AI for Everyday Life and Work",
+      "objectives": [
+        "Explain how generative AI differs from a search engine",
+        "Write a prompt with context, task and constraints",
+        "Verify an answer and avoid sharing sensitive data"
+      ],
+      "practice": "Improve a fictional community event announcement and verify the output",
+      "prerequisites": "None"
+    },
+    {
+      "id": "DCT-SEC-100",
+      "title": "Digital Safety and Cybersecurity Basics",
+      "objectives": [
+        "Recognize common phishing warning signs",
+        "Explain MFA and unique passwords",
+        "Describe a safe response to a suspicious message"
+      ],
+      "practice": "Analyze fictional scam messages and choose a safe next action",
+      "prerequisites": "None"
+    },
+    {
+      "id": "DCT-WEB-100",
+      "title": "Build Your First Web Page",
+      "objectives": [
+        "Distinguish HTML, CSS and JavaScript",
+        "Create a simple semantic HTML page",
+        "Explain what hosting does"
+      ],
+      "practice": "Create a local community event page using fictional details",
+      "prerequisites": "None; laptop recommended"
+    }
+  ],
+  "releaseGates": [
+    "Confirm $6 introductory offer scope against existing $25 Level 1 draft and live product mapping; do not overwrite prices",
+    "Review instructor materials and accessible learner assets",
+    "Validate delivery format, instructor availability and bookings",
+    "Validate checkout and secure entitlements before accepting payment for digital content"
+  ],
+  "notes": "Public catalog metadata only; complete instructor materials must be distributed through an appropriate controlled channel."
+}
