@@ -922,6 +922,8 @@ app.get('/api/courses/:courseId/access', authenticateToken, (req, res) => {
 });
 
 setupHubAccess(app, db, stripe, authenticateToken, requireAdmin);
+// Isolate optional community initialization from payment and learning services.
+try { require('./community')(app, db, authenticateToken, requireAdmin); } catch (error) { console.error('Community initialization unavailable:', error.message); }
 
 // ==================== STRIPE PAYMENT ROUTES ====================
 
