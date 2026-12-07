@@ -159,6 +159,10 @@
     button.disabled = true;
     button.textContent = 'Preparing secure checkout…';
     state('Connecting securely to Stripe. No payment has been taken.');
+    track('checkout_submit', {
+      course_id: sponsorMode ? undefined : c.id,
+      checkout_type: sponsorMode ? 'sponsorship' : 'course'
+    });
     try {
       const token = localStorage.getItem('dct_token');
       if (!token) {
@@ -182,6 +186,7 @@
       if (destination.origin !== 'https://checkout.stripe.com') throw new Error('Unable to verify the secure payment destination.');
       track('begin_checkout', {
         currency:'USD', value:c.price, checkout_type:sponsorMode?'sponsorship':'course',
+        course_id:sponsorMode?undefined:c.id, transport_type:'beacon',
         items:[{item_id:c.id,item_name:c.title,price:c.price,quantity:1}]
       });
       location.assign(destination.href);

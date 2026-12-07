@@ -57,6 +57,9 @@
     trackEvent('view_item', { currency: 'USD', value: cloud101Price,
       items: [{ item_id: 'cloud-fundamentals-101', item_name: 'Cloud Fundamentals 101', item_brand: 'DCT', price: cloud101Price, quantity: 1 }] });
   }
+  if (location.pathname === '/hub/courses/cloud-fundamentals-101.html') {
+    trackEvent('offer_preview_view', { course_id: 'cloud-fundamentals-101' });
+  }
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href]');
     if (link) {
