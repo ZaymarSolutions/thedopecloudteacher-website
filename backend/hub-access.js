@@ -1,7 +1,8 @@
 // Paid course HTML is imported into the private database, never the static site.
 const COURSE_SLUGS = new Set(['cloud-fundamentals-101','az-900-azure-fundamentals','az-104-azure-administrator','az-305-azure-solutions-architect','ai-901-azure-ai-fundamentals','ai-fundamentals-everyday-ai','cloud-security','ai-security-responsible-governance','cyber-basics-stay-safer-online']);
 const {coursePrice,promotionActive,sections,guide,communityGrant,checkoutReady,setupLearningOffer} = require('./learning-offer');
-async function verifyPaidAccess({ purchase, course, stripe }) {
+const {matchesPaymentBinding} = require('./guest-checkout');
+async function verifyPaidAccess({ purchase, course, stripe, guest }) {
   if (!purchase || purchase.status !== 'active' || purchase.product_type !== 'course' || purchase.product_id !== course.id || !purchase.stripe_payment_id || !stripe) return false;
   if (purchase.expires_at) {
     const value=purchase.expires_at.replace(' ', 'T');
@@ -14,7 +15,7 @@ async function verifyPaidAccess({ purchase, course, stripe }) {
   // Preserve a valid sale after the promotion ends; compare against its server-stored paid amount.
   const expected = Number.isFinite(purchase.amount) && purchase.amount > 0 ? purchase.amount : course.price;
   if (payment.livemode !== true || payment.status !== 'succeeded' || payment.currency !== 'usd' || !Number.isFinite(expected) || expected <= 0 || payment.amount_received < Math.round(expected * 100)) return false;
-  if (String(payment.metadata?.userId) !== String(purchase.user_id) || payment.metadata?.courseId !== course.id) return false;
+  if (!matchesPaymentBinding(payment,purchase,course,guest)) return false;
   if (!payment.latest_charge) return false;
   const charge = await stripe.charges.retrieve(typeof payment.latest_charge === 'string' ? payment.latest_charge : payment.latest_charge.id);
   return charge.livemode === true && charge.paid === true && !charge.refunded && !charge.disputed && charge.amount_refunded === 0;
@@ -22,7 +23,9 @@ async function verifyPaidAccess({ purchase, course, stripe }) {
 function setupHubAccess(app, db, stripe, authenticateToken, requireAdmin) {
   db.exec(`CREATE TABLE IF NOT EXISTS private_course_content (course_id TEXT PRIMARY KEY, html TEXT NOT NULL, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(course_id) REFERENCES courses(id));
     CREATE TABLE IF NOT EXISTS instructor_readiness (user_id INTEGER PRIMARY KEY, modules TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending_review', updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id));`);
-  setupLearningOffer(app,db,stripe,authenticateToken,verifyPaidAccess);
+  const guestBinding=db.prepare('SELECT * FROM guest_course_orders WHERE intent_id=?');
+  const verifyEnrollment=(args)=>verifyPaidAccess({...args,guest:guestBinding.get(args.purchase?.stripe_payment_id||'')});
+  setupLearningOffer(app,db,stripe,authenticateToken,verifyEnrollment);
   app.post('/api/admin/hub/import', authenticateToken, requireAdmin, (req,res) => {
     const {slug,title,html}=req.body;
     if (!COURSE_SLUGS.has(slug) || typeof title !== 'string' || title.length>200 || typeof html !== 'string' || Buffer.byteLength(html)>450000 || !html.includes('<article class="content">')) return res.status(400).json({error:'Invalid private course file'});
@@ -49,7 +52,7 @@ function setupHubAccess(app, db, stripe, authenticateToken, requireAdmin) {
     const purchases = db.prepare("SELECT * FROM purchases WHERE user_id = ? AND product_id = ? AND product_type = 'course' AND status = 'active'").all(req.user.userId, course.id);
     try {
       for (const purchase of purchases) {
-        if (await verifyPaidAccess({purchase,course,stripe})) return res.json({html:content.html,guide:guide(course.id,content.html),source:'paid'});
+        if (await verifyEnrollment({purchase,course,stripe})) return res.json({html:content.html,guide:guide(course.id,content.html),source:'paid'});
       }
       return res.status(403).json({ error: 'Verified paid enrollment is required for this classroom. Gumroad starter purchases are accessed through your Gumroad library.' });
     } catch (_) { return res.status(503).json({error:'We could not verify your enrollment right now. Please try again or contact DCT.'}); }

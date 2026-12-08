@@ -12,7 +12,8 @@ const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
 const https = require('https');
-const { sendEmail } = require('./email-service');
+const { sendEmail, transporter } = require('./email-service');
+const { setupGuestCheckout } = require('./guest-checkout');
 const { setupMerch } = require('./merch-checkout');
 const { setupHubAccess, COURSE_SLUGS } = require('./hub-access');
 const {coursePrice,checkoutReady,sections,fulfillSponsorship,verifySponsorPayment} = require('./learning-offer');
@@ -921,6 +922,7 @@ app.get('/api/courses/:courseId/access', authenticateToken, (req, res) => {
   res.json({ hasAccess: !!purchase });
 });
 
+const guestCheckout = setupGuestCheckout(app, db, stripe, authenticateToken, COURSE_SLUGS, {transporter});
 setupHubAccess(app, db, stripe, authenticateToken, requireAdmin);
 // Isolate optional community initialization from payment and learning services.
 try { require('./community')(app, db, authenticateToken, requireAdmin); } catch (error) { console.error('Community initialization unavailable:', error.message); }
@@ -1110,6 +1112,11 @@ app.post('/api/webhook', async (req, res) => {
   } catch (err) {
     console.error('Webhook signature verification failed:', err.message);
     return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+
+  if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') && event.data.object.metadata?.guestCourseId) {
+    try { await guestCheckout.sendClaimLink(event.data.object); return res.json({received:true}); }
+    catch (_) { return res.status(503).json({error:'Guest access link delivery will be retried'}); }
   }
 
   if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') && event.data.object.metadata?.wellnessOffer) {
