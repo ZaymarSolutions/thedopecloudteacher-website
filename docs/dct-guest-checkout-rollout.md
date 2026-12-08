@@ -1,6 +1,6 @@
 # DCT guest checkout rollout
 
-The paid enrollment form shows the direct-to-Stripe guest button only when the backend explicitly enables it. The existing checkout remains the fallback. Fee assistance and sponsorship do not change. Course access still requires a learner account; payment comes first and is linked to the email entered at Stripe after verification.
+The paid enrollment form shows the direct-to-Stripe guest button only when the backend explicitly enables it for Cloud Fundamentals 101 at exactly $6. All other courses and any other price retain the existing sign-in checkout. The existing checkout remains the fallback. Fee assistance and sponsorship do not change. Course access still requires a learner account; payment comes first and is linked to the email entered at Stripe after verification.
 
 ## Verify before enabling
 

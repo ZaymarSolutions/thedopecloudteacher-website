@@ -4,6 +4,9 @@ const {setupCourseDeliveryEmail}=require('./course-delivery-email');
 const {sections,coursePrice,checkoutReady}=require('./learning-offer');
 const {COURSE_CHECKOUT_COPY:COURSE}=require('./course-checkout-copy');
 
+// Keep the first live rollout limited to the independently verified $6 course.
+const pilotCourseId='cloud-fundamentals-101';
+const pilotAmountCents=600;
 const idPattern=/^[a-f0-9]{48}$/;
 const sessionPattern=/^cs_live_[A-Za-z0-9]{10,180}$/;
 const normalizeEmail=value=>typeof value==='string'?value.trim().toLowerCase():'';
@@ -64,16 +67,19 @@ function setupGuestCheckout(app,db,stripe,authenticateToken,slugs,{transporter,e
   checkIntent(intent,row);
   return {session,email,intent};
  };
- app.get('/api/hub/guest-checkout',headers,(_req,res)=>res.json({enabled:ready()}));
+ app.get('/api/hub/guest-checkout',headers,(_req,res)=>{
+  const enabled=ready()&&Math.round(coursePrice(pilotCourseId)*100)===pilotAmountCents;
+  return res.json({enabled,courseIds:enabled?[pilotCourseId]:[]});
+ });
  app.post('/api/hub/guest-checkout',headers,throttle,async(req,res)=>{
   if(!ready())return res.status(503).json({error:'Guest checkout is temporarily unavailable.'});
   const site=req.get('origin'); if(!frontendOrigins.has(site))return res.status(403).json({error:'Open checkout from the DCT site.'});
   const {courseId,expectedCents}=req.body||{};
-  if(!slugs.has(courseId))return res.status(400).json({error:'Choose an available course.'});
+  if(courseId!==pilotCourseId||!slugs.has(courseId))return res.status(400).json({error:'Guest checkout is available for Cloud Fundamentals 101 only.'});
   const course=db.prepare("SELECT c.title,p.html FROM courses c JOIN private_course_content p ON p.course_id=c.id WHERE c.id=? AND c.status='active'").get(courseId);
   const amount=Math.round(coursePrice(courseId)*100);
   if(!course||sections(course.html).length<2||!Number.isSafeInteger(amount)||amount<=0)return res.status(503).json({error:'This course is not ready for checkout.'});
-  if(amount!==expectedCents)return res.status(409).json({error:'The price changed. Refresh the page to see the current price before checking out.'});
+  if(amount!==pilotAmountCents||amount!==expectedCents)return res.status(409).json({error:'The $6 guest offer has changed. Refresh for current checkout options.'});
   const id=randomBytes(24).toString('hex');
   const key=createClaimKey(secret,id);
   const metadata={guestCourseId:id,courseId,expectedAmountCents:String(amount)};

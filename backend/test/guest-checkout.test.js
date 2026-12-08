@@ -59,7 +59,7 @@ test('guest checkout, paid claim, and delivery form one account-safe flow',async
   const id=Number(req.get('X-Test-User'));
   if(!id)return res.sendStatus(401);
   req.user={userId:id};next();
- },new Set([course]),{transporter:{sendMail:async m=>{emailMessages.push(m);return {accepted:[m.to]};}},
+ },new Set([course,'az-900-azure-fundamentals']),{transporter:{sendMail:async m=>{emailMessages.push(m);return {accepted:[m.to]};}},
  env:{DCT_GUEST_CHECKOUT_ENABLED:'true',DCT_GUEST_CLAIM_SECRET:secret,EMAIL_FROM:'tested@example.com',SMTP_USER:'tested@example.com',SMTP_PASSWORD:'fixture',STRIPE_WEBHOOK_SECRET:'fixture',JWT_SECRET:'fixture'}});
  const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
  t.after(()=>{server.close();db.close();});
@@ -67,6 +67,13 @@ test('guest checkout, paid claim, and delivery form one account-safe flow',async
  const post=(route,body,user,origin='https://thedopecloudteacher.org')=>fetch(url+route,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,...(user?{'X-Test-User':String(user)}:{})},body:JSON.stringify(body)});
  const {coursePrice}=require('../learning-offer');
  const quote={courseId:course,expectedCents:coursePrice(course)*100};
+ if(quote.expectedCents!==600){
+  assert.deepEqual(await (await fetch(url+'guest-checkout')).json(),{enabled:false,courseIds:[]});
+  assert.equal((await post('guest-checkout',quote)).status,409);
+  return;
+ }
+ assert.deepEqual(await (await fetch(url+'guest-checkout')).json(),{enabled:true,courseIds:[course]});
+ assert.equal((await post('guest-checkout',{...quote,courseId:'az-900-azure-fundamentals'})).status,400);
  assert.equal((await post('guest-checkout',quote,null,'https://other.example')).status,403);
  assert.equal((await post('guest-checkout',{...quote,expectedCents:1})).status,409);
  assert.equal((await post('guest-checkout',quote)).status,200);
