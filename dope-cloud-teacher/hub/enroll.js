@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const api='https://energetic-endurance-production.up.railway.app/api', $=id=>document.getElementById(id);let courses=[],promotion={},busy=false;
+const api='https://energetic-endurance-production.up.railway.app/api', $=id=>document.getElementById(id);let courses=[],promotion={},busy=false,guestEnabled=false,guestBusy=false;
 const token=()=>localStorage.getItem('dct_token');
 const queryOnArrival = new URLSearchParams(location.search);
 if(new URLSearchParams(location.search).get('sponsor')==='1')document.querySelector('input[name="path"][value="sponsor"]').checked=true;
@@ -80,6 +80,15 @@ function update(){
  $('sponsor-fields').hidden=p!=='sponsor';
  $('course-detail').textContent=c?`${c.lessonCount||'Structured'} learning sections · Online · Self-paced · One course per purchase`:'';
  const price=c?.price??promotion.price??null;
+ const guestReady=guestEnabled&&p==='paid'&&c?.checkoutReady&&Number.isFinite(c.price)&&c.price>0;
+ $('guest-checkout-panel').hidden=!guestReady;
+ $('learner-account').hidden=guestReady;
+ if(guestReady){
+  const formatted=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c.price);
+  $('guest-checkout-total').textContent=c.title+' · '+formatted+' one-time';
+  $('guest-pay').textContent='Continue to Stripe · '+formatted;
+  $('guest-pay').disabled=guestBusy;
+ }
  $('paid-label').textContent=typeof price==='number' ? `Enroll online · ${price} one-time` : 'Enroll online · select a course for pricing';
  let ready=false,text='Choose a course to begin.',label='Choose your course';
  if(p==='sponsor'){
@@ -153,5 +162,21 @@ $('enroll-action').addEventListener('click',async()=>{
   track('enrollment_account_needed',{course_id:c?.id,enrollment_path:p});
   return;
  }if(p==='paid'){if(!c.checkoutReady){status('This course is not currently available for secure checkout.',true);return;}location.assign('/hub/checkout-review.html?course='+encodeURIComponent(c.id));return;}if(p==='sponsor'){if(!promotion.active||!courses.some(item=>item.checkoutReady)){status('Sponsorship checkout is not currently available.',true);return;}location.assign('/hub/checkout-review.html?sponsor=1&seats='+encodeURIComponent($('seats').value));return;}if(p==='community'&&(!/^[0-9]{5}$/.test($('zip').value)||!$('attestation').checked)){status('Enter a five-digit home ZIP code and confirm your residency and need for assistance.',true);return;}busy=true;update();status('Preparing your enrollment…');try{if(p==='community'){const data=await request('/hub/community-enroll',{courseId:c.id,community:$('community').value,zipCode:$('zip').value,needsAssistance:true,attestation:true});if(!data.enrolled)throw new Error('Enrollment was not confirmed. Please try again.');status(data.source==='sponsor'?'Your seat is sponsor-funded. Your classroom is ready.':'Your fee waiver is covered by DCT’s bridge program. Your classroom is ready.');const a=document.createElement('a');a.href='/hub/classroom.html?course='+encodeURIComponent(c.id);a.textContent=' Open your classroom →';$('enrollment-status').append(a);await account();}else{const data=await request(p==='sponsor'?'/hub/sponsor-checkout':'/create-checkout',p==='sponsor'?{seats:Number($('seats').value)}:{courseId:c.id});const url=new URL(data.url);if(url.origin!=='https://checkout.stripe.com')throw new Error('Secure checkout could not be verified. Please try again.');trackCourse('begin_checkout');location.assign(url.href);}}catch(e){track('checkout_error', {course_id: c.id, enrollment_path: p});status(e.message,true);}finally{busy=false;update();}});
-(async()=>{await account();await confirmSponsorReturn();try{const data=await request('/hub/catalog');courses=data.courses||[];promotion=data.promotion||{};$('course').textContent='';if(!courses.length)throw new Error('Enrollment is temporarily unavailable. Please check back soon.');const placeholder = document.createElement('option');placeholder.value = '';placeholder.textContent = 'Choose your course';$('course').append(placeholder);for(const c of courses){const o=document.createElement('option');o.value=c.id;o.textContent=c.title;$('course').append(o);}const selected=new URLSearchParams(location.search).get('course');if(courses.some(c=>c.id===selected))$('course').value=selected;$('course').disabled=false;$('promotion-copy').textContent=promotion.active?'Year-end blowout: $6 per course through December 31, 2026, Eastern time.':'Current course prices are shown below.';update();track('enrollment_view',{course_id:course()?.id,enrollment_path:path()});trackCourse('view_item');}catch(e){track('enrollment_load_error',{enrollment_path:path()});$('promotion-copy').textContent='We could not load current enrollment options. No payment has been taken.';const select=$('course');select.replaceChildren(new Option('Courses unavailable — please retry',''));select.disabled=true;$('enroll-action').disabled=true;status('Unable to load enrollment options. Please retry or contact DCT for assistance.',true);const retry=document.createElement('a');retry.href=location.href;retry.textContent=' Retry enrollment';$('enrollment-status').append(retry);}})();
+$('guest-pay').addEventListener('click',async()=>{
+ const selected=course();
+ if(!guestEnabled||guestBusy||path()!=='paid'||!selected?.checkoutReady)return;
+ const message=$('guest-payment-status');
+ const meta={course_id:selected.id,checkout_type:'course',enrollment_path:'guest'};
+ guestBusy=true;update();message.textContent='Opening secure payment…';
+ try{
+  track('checkout_submit',meta);
+  const res=await request('/hub/guest-checkout',{courseId:selected.id,expectedCents:Math.round(selected.price*100)});
+  const url=new URL(res.url);
+  if(url.origin!=='https://checkout.stripe.com'||res.amount!==selected.price)throw new Error('Unable to verify the checkout price. No payment has been taken.');
+  track('begin_checkout',{...meta,value:res.amount,currency:'USD',transport_type:'beacon',items:[{item_id:selected.id,item_name:selected.title,price:res.amount,quantity:1}]});
+  location.assign(url.href);
+ }catch(error){track('checkout_error',{...meta,step:'stripe_redirect'});message.textContent=error.message;guestBusy=false;update();}
+});
+(async()=>{request('/hub/guest-checkout').then(d=>{guestEnabled=d.enabled===true;update();}).catch(()=>{});
+ await account();await confirmSponsorReturn();try{const data=await request('/hub/catalog');courses=data.courses||[];promotion=data.promotion||{};$('course').textContent='';if(!courses.length)throw new Error('Enrollment is temporarily unavailable. Please check back soon.');const placeholder = document.createElement('option');placeholder.value = '';placeholder.textContent = 'Choose your course';$('course').append(placeholder);for(const c of courses){const o=document.createElement('option');o.value=c.id;o.textContent=c.title;$('course').append(o);}const selected=new URLSearchParams(location.search).get('course');if(courses.some(c=>c.id===selected))$('course').value=selected;$('course').disabled=false;$('promotion-copy').textContent=promotion.active?'Year-end blowout: $6 per course through December 31, 2026, Eastern time.':'Current course prices are shown below.';update();track('enrollment_view',{course_id:course()?.id,enrollment_path:path()});trackCourse('view_item');}catch(e){track('enrollment_load_error',{enrollment_path:path()});$('promotion-copy').textContent='We could not load current enrollment options. No payment has been taken.';const select=$('course');select.replaceChildren(new Option('Courses unavailable — please retry',''));select.disabled=true;$('enroll-action').disabled=true;status('Unable to load enrollment options. Please retry or contact DCT for assistance.',true);const retry=document.createElement('a');retry.href=location.href;retry.textContent=' Retry enrollment';$('enrollment-status').append(retry);}})();
 })();
