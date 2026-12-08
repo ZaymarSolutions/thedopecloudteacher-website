@@ -6,6 +6,12 @@ const rateLimit = require('express-rate-limit');
 const Database = require('better-sqlite3');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
+const SANDBOX_ORIGIN='https://dct-stripe-test-backend-sandbox.up.railway.app';
+if(process.env.DCT_PAYMENT_SANDBOX!=='true'||process.env.FRONTEND_URL!==SANDBOX_ORIGIN||
+ !/^sk_test_/.test(process.env.STRIPE_SECRET_KEY||'')||process.env.ASKDOGOOD_STRIPE_SECRET_KEY||
+ process.env.DATABASE_PATH!=='/data/dct-guest-preview-dec08.sqlite'||!process.env.STRIPE_WEBHOOK_SECRET){
+ throw new Error('This branch runs only in the isolated DCT Stripe test environment.');
+}
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
 const stripe = stripeSecretKey ? require('stripe')(stripeSecretKey) : null;
 const path = require('path');
@@ -924,6 +930,11 @@ app.get('/api/courses/:courseId/access', authenticateToken, (req, res) => {
 
 const guestCheckout = setupGuestCheckout(app, db, stripe, authenticateToken, COURSE_SLUGS, {transporter});
 setupHubAccess(app, db, stripe, authenticateToken, requireAdmin);
+const slug='cloud-fundamentals-101';
+db.prepare("UPDATE courses SET price=6 WHERE id=?").run(slug);
+db.prepare('INSERT OR IGNORE INTO private_course_content (course_id, html) VALUES (?,?)').run(slug, '<article class="content"><h2 id="test-intro">Sandbox introduction</h2><p>This protected sample is available only after your Stripe test order is verified.</p><h2 id="test-practice">Sandbox practice</h2><p>No real payment was made. This is not the paid curriculum.</p></article>');
+app.use('/hub', express.static(path.join(__dirname,'guest-sandbox-ui'),{setHeaders(res){res.set('Cache-Control','private, no-store');res.set('X-Robots-Tag','noindex, nofollow');}}));
+app.get('/',(_req,res)=>res.redirect('/hub/enroll.html'));
 // Isolate optional community initialization from payment and learning services.
 try { require('./community')(app, db, authenticateToken, requireAdmin); } catch (error) { console.error('Community initialization unavailable:', error.message); }
 
@@ -1114,6 +1125,7 @@ app.post('/api/webhook', async (req, res) => {
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
+  if(event.livemode!==false)return res.status(400).json({error:'Stripe test-mode events required.'});
   if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') && event.data.object.metadata?.guestCourseId) {
     try { await guestCheckout.sendClaimLink(event.data.object); return res.json({received:true}); }
     catch (_) { return res.status(503).json({error:'Guest access link delivery will be retried'}); }

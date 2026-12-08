@@ -5,7 +5,7 @@ const {sections,coursePrice,checkoutReady}=require('./learning-offer');
 const {COURSE_CHECKOUT_COPY:COURSE}=require('./course-checkout-copy');
 
 const idPattern=/^[a-f0-9]{48}$/;
-const sessionPattern=/^cs_live_[A-Za-z0-9]{10,180}$/;
+const sessionPattern=/^cs_test_[A-Za-z0-9]{10,180}$/;
 const normalizeEmail=value=>typeof value==='string'?value.trim().toLowerCase():'';
 const goodEmail=value=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)&&value.length<=254;
 const processorId=value=>typeof value==='string'?value:value?.id;
@@ -24,7 +24,7 @@ function matchesPaymentBinding(payment,purchase,course,guest){
 }
 function checkSession(session,row){
  const email=normalizeEmail(session.customer_details?.email);
- if(session.id!==row.session_id || session.livemode!==true || session.mode!=='payment' ||
+ if(session.id!==row.session_id || session.livemode!==false || session.mode!=='payment' ||
     session.status!=='complete' || session.payment_status!=='paid' || session.currency!=='usd' ||
     session.metadata?.guestCourseId!==row.guest_id || session.metadata?.courseId!==row.course_id ||
     session.amount_total!==row.amount_cents || session.metadata?.expectedAmountCents!==String(row.amount_cents) ||
@@ -33,10 +33,10 @@ function checkSession(session,row){
 }
 function checkIntent(payment,row){
  const charge=payment.latest_charge;
- if(payment.livemode!==true || payment.status!=='succeeded' || payment.currency!=='usd' ||
+ if(payment.livemode!==false || payment.status!=='succeeded' || payment.currency!=='usd' ||
     payment.amount_received!==row.amount_cents || payment.metadata?.expectedAmountCents!==String(row.amount_cents) ||
     payment.metadata?.guestCourseId!==row.guest_id || payment.metadata?.courseId!==row.course_id ||
-    charge?.livemode!==true || charge.paid!==true || charge.refunded || charge.disputed || charge.amount_refunded!==0){
+    charge?.livemode!==false || charge.paid!==true || charge.refunded || charge.disputed || charge.amount_refunded!==0){
   throw new Error('Payment is not currently eligible for course access.');
  }
 }
@@ -46,11 +46,14 @@ function setupGuestCheckout(app,db,stripe,authenticateToken,slugs,{transporter,e
   session_id TEXT UNIQUE, intent_id TEXT UNIQUE, claimed_user_id INTEGER,
   delivery_state TEXT NOT NULL DEFAULT 'pending', delivery_attempt_at INTEGER
  )`);
- const origin='https://thedopecloudteacher.org';
- const frontendOrigins=new Set([origin,'https://www.thedopecloudteacher.org']);
+ const origin='https://dct-stripe-test-backend-sandbox.up.railway.app';
+ const frontendOrigins=new Set([origin]);
+ const invitation=env.DCT_GUEST_TEST_INVITATION;
+ const testMail=env.DCT_GUEST_TEST_RECIPIENT;
+ const inviteOk=value=>typeof value==='string'&&typeof invitation==='string'&&/^[a-f0-9]{32}$/.test(value)&&/^[a-f0-9]{32}$/.test(invitation)&&timingSafeEqual(Buffer.from(value,'hex'),Buffer.from(invitation,'hex'));
  const secret=env.DCT_GUEST_CLAIM_SECRET;
  const delivery=setupCourseDeliveryEmail({env,transporter});
- const ready=()=>env.DCT_GUEST_CHECKOUT_ENABLED==='true'&&typeof secret==='string'&&secret.length>=32&&delivery.ready()&&checkoutReady(stripe,env);
+ const ready=()=>env.DCT_GUEST_CHECKOUT_ENABLED==='true'&&typeof secret==='string'&&secret.length>=32&&checkoutReady(stripe,env)&&inviteOk(invitation);
  const headers=(req,res,next)=>{res.set('Cache-Control','private, no-store');next();};
  const throttle=rateLimit({windowMs:10*60*1000,max:24,standardHeaders:true,legacyHeaders:false});
  const bySession=db.prepare('SELECT * FROM guest_course_orders WHERE session_id=?');
@@ -68,8 +71,9 @@ function setupGuestCheckout(app,db,stripe,authenticateToken,slugs,{transporter,e
  app.post('/api/hub/guest-checkout',headers,throttle,async(req,res)=>{
   if(!ready())return res.status(503).json({error:'Guest checkout is temporarily unavailable.'});
   const site=req.get('origin'); if(!frontendOrigins.has(site))return res.status(403).json({error:'Open checkout from the DCT site.'});
-  const {courseId,expectedCents}=req.body||{};
-  if(!slugs.has(courseId))return res.status(400).json({error:'Choose an available course.'});
+  const {courseId,expectedCents,testInvite}=req.body||{};
+  if(!inviteOk(testInvite))return res.status(403).json({error:'A valid checkout test invitation is required.'});
+  if(courseId!=='cloud-fundamentals-101'||!slugs.has(courseId))return res.status(400).json({error:'Choose an available course.'});
   const course=db.prepare("SELECT c.title,p.html FROM courses c JOIN private_course_content p ON p.course_id=c.id WHERE c.id=? AND c.status='active'").get(courseId);
   const amount=Math.round(coursePrice(courseId)*100);
   if(!course||sections(course.html).length<2||!Number.isSafeInteger(amount)||amount<=0)return res.status(503).json({error:'This course is not ready for checkout.'});
@@ -80,14 +84,14 @@ function setupGuestCheckout(app,db,stripe,authenticateToken,slugs,{transporter,e
   try{
    db.prepare('INSERT INTO guest_course_orders (guest_id,course_id,amount_cents) VALUES (?,?,?)').run(id,courseId,amount);
    const session=await stripe.checkout.sessions.create({
-    mode:'payment',payment_method_types:['card'],
+    mode:'payment',payment_method_types:['card'],...(goodEmail(testMail)&&delivery.ready()?{customer_email:testMail}:{}),
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:amount,product_data:{name:course.title,description:COURSE[courseId]}}}],
     metadata,payment_intent_data:{metadata},
     success_url:pageUrl(site)+'?order={CHECKOUT_SESSION_ID}#key='+key,
     cancel_url:site+'/hub/enroll.html?course='+encodeURIComponent(courseId)+'&canceled=true',
    },{idempotencyKey:'dct-guest:'+id});
    db.prepare('UPDATE guest_course_orders SET session_id=? WHERE guest_id=?').run(session.id,id);
-   if(session.livemode!==true || !sessionPattern.test(session.id) || new URL(session.url).origin!=='https://checkout.stripe.com')return res.status(503).json({error:'Live Stripe checkout is unavailable. No payment has been taken.'});
+   if(session.livemode!==false || !sessionPattern.test(session.id) || new URL(session.url).origin!=='https://checkout.stripe.com')return res.status(503).json({error:'Stripe test checkout is unavailable. No payment has been taken.'});
    return res.json({url:session.url,currency:'USD',amount:amount/100});
   }catch(_){return res.status(503).json({error:'Could not open Stripe. No payment has been taken. Please try again.'});}
  });
@@ -129,9 +133,11 @@ function setupGuestCheckout(app,db,stripe,authenticateToken,slugs,{transporter,e
   if(!session?.metadata?.guestCourseId)return false;
   if(session.payment_status!=='paid')return true;
   const row=bySession.get(session.id);
-  if(!row||!secret||!delivery.ready())throw new Error('Guest course delivery unavailable.');
+  if(!row||!secret)throw new Error('Guest course delivery unavailable.');
+  if(!delivery.ready()||!goodEmail(testMail))return true; // Explicitly browser-only until a protected Resend key and an approved recipient are configured.
   if(row.delivery_state==='sent')return true;
   const verified=await paid(row);
+  if(verified.email!==normalizeEmail(testMail))return true;
   const now=Date.now();
   if(!db.prepare("UPDATE guest_course_orders SET delivery_state='working',delivery_attempt_at=? WHERE guest_id=? AND delivery_state!='sent' AND (delivery_state!='working' OR delivery_attempt_at<?)").run(now,row.guest_id,now-5*60*1000).changes)throw new Error('Guest delivery is already in progress.');
   try{
