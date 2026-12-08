@@ -1,5 +1,6 @@
 const {randomBytes,createHmac,timingSafeEqual}=require('node:crypto');
 const rateLimit=require('express-rate-limit');
+const {setupCourseDeliveryEmail}=require('./course-delivery-email');
 const {sections,coursePrice,checkoutReady}=require('./learning-offer');
 const {COURSE_CHECKOUT_COPY:COURSE}=require('./course-checkout-copy');
 
@@ -48,8 +49,8 @@ function setupGuestCheckout(app,db,stripe,authenticateToken,slugs,{transporter,e
  const origin='https://thedopecloudteacher.org';
  const frontendOrigins=new Set([origin,'https://www.thedopecloudteacher.org']);
  const secret=env.DCT_GUEST_CLAIM_SECRET;
- const from=env.EMAIL_FROM||env.SMTP_USER;
- const ready=()=>env.DCT_GUEST_CHECKOUT_ENABLED==='true'&&typeof secret==='string'&&secret.length>=32&&!!transporter&&!!from&&!!env.SMTP_USER&&!!env.SMTP_PASSWORD&&checkoutReady(stripe,env);
+ const delivery=setupCourseDeliveryEmail({env,transporter});
+ const ready=()=>env.DCT_GUEST_CHECKOUT_ENABLED==='true'&&typeof secret==='string'&&secret.length>=32&&delivery.ready()&&checkoutReady(stripe,env);
  const headers=(req,res,next)=>{res.set('Cache-Control','private, no-store');next();};
  const throttle=rateLimit({windowMs:10*60*1000,max:24,standardHeaders:true,legacyHeaders:false});
  const bySession=db.prepare('SELECT * FROM guest_course_orders WHERE session_id=?');
@@ -128,15 +129,14 @@ function setupGuestCheckout(app,db,stripe,authenticateToken,slugs,{transporter,e
   if(!session?.metadata?.guestCourseId)return false;
   if(session.payment_status!=='paid')return true;
   const row=bySession.get(session.id);
-  if(!row||!secret||!transporter||!from)throw new Error('Guest course delivery unavailable.');
+  if(!row||!secret||!delivery.ready())throw new Error('Guest course delivery unavailable.');
   if(row.delivery_state==='sent')return true;
   const verified=await paid(row);
   const now=Date.now();
   if(!db.prepare("UPDATE guest_course_orders SET delivery_state='working',delivery_attempt_at=? WHERE guest_id=? AND delivery_state!='sent' AND (delivery_state!='working' OR delivery_attempt_at<?)").run(now,row.guest_id,now-5*60*1000).changes)throw new Error('Guest delivery is already in progress.');
   try{
    const url=reference(row.session_id,createClaimKey(secret,row.guest_id),origin);
-   const delivery=await transporter.sendMail({from,to:verified.email,subject:'Open your DCT course',text:'Thank you for your DCT purchase. Open this private link to connect your payment to a learner account and open your classroom:\n\n'+url+'\n\nUse the same email address you entered at checkout. You do not need to pay again. Questions? Email thedopecloudteacher@gmail.com.'});
-   if(!delivery.accepted?.some(address=>normalizeEmail(address)===verified.email))throw new Error('Recovery email was rejected.');
+   await delivery.send({to:verified.email,orderId:row.guest_id,text:'Thank you for your DCT purchase. Open this private link to connect your payment to a learner account and open your classroom:\n\n'+url+'\n\nUse the same email address you entered at checkout. You do not need to pay again. Questions? Email thedopecloudteacher@gmail.com.'});
    db.prepare("UPDATE guest_course_orders SET delivery_state='sent' WHERE guest_id=?").run(row.guest_id);
   }catch(error){db.prepare("UPDATE guest_course_orders SET delivery_state='pending' WHERE guest_id=?").run(row.guest_id);throw error;}
   return true;
