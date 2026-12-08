@@ -60,7 +60,7 @@ test('guest checkout, paid claim, and delivery form one account-safe flow',async
   if(!id)return res.sendStatus(401);
   req.user={userId:id};next();
  },new Set([course]),{transporter:{sendMail:async m=>{emailMessages.push(m);return {accepted:[m.to]};}},
- env:{DCT_GUEST_CHECKOUT_ENABLED:'true',DCT_GUEST_CLAIM_SECRET:secret,EMAIL_FROM:'tested@example.com',STRIPE_WEBHOOK_SECRET:'fixture',JWT_SECRET:'fixture'}});
+ env:{DCT_GUEST_CHECKOUT_ENABLED:'true',DCT_GUEST_CLAIM_SECRET:secret,EMAIL_FROM:'tested@example.com',SMTP_USER:'tested@example.com',SMTP_PASSWORD:'fixture',STRIPE_WEBHOOK_SECRET:'fixture',JWT_SECRET:'fixture'}});
  const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
  t.after(()=>{server.close();db.close();});
  const url='http://127.0.0.1:'+server.address().port+'/api/hub/';
