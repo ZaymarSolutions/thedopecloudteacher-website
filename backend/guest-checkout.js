@@ -49,7 +49,7 @@ function setupGuestCheckout(app,db,stripe,authenticateToken,slugs,{transporter,e
  const frontendOrigins=new Set([origin,'https://www.thedopecloudteacher.org']);
  const secret=env.DCT_GUEST_CLAIM_SECRET;
  const from=env.EMAIL_FROM||env.SMTP_USER;
- const ready=()=>env.DCT_GUEST_CHECKOUT_ENABLED==='true'&&typeof secret==='string'&&secret.length>=32&&!!transporter&&!!from&&checkoutReady(stripe,env);
+ const ready=()=>env.DCT_GUEST_CHECKOUT_ENABLED==='true'&&typeof secret==='string'&&secret.length>=32&&!!transporter&&!!from&&!!env.SMTP_USER&&!!env.SMTP_PASSWORD&&checkoutReady(stripe,env);
  const headers=(req,res,next)=>{res.set('Cache-Control','private, no-store');next();};
  const throttle=rateLimit({windowMs:10*60*1000,max:24,standardHeaders:true,legacyHeaders:false});
  const bySession=db.prepare('SELECT * FROM guest_course_orders WHERE session_id=?');
