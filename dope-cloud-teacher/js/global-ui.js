@@ -135,12 +135,9 @@
     var section = parts[0] || 'home';
     var currentPage = (parts.length ? parts[parts.length - 1] : 'index.html').split('?')[0] || 'index.html';
     var navItems = [
-      { href: 'index.html', label: 'Home', sections: ['home'], pages: ['index.html', ''] },
-      { href: 'courses.html', label: 'Learn with DCT', sections: ['hub'], pages: ['courses.html', 'programs.html', 'certifications.html'] },
-      { href: 'instructor-apply.html', label: 'Teach with DCT', sections: [], pages: ['instructor-apply.html', 'instructor-live-virtual.html', 'instructor-inperson-facilitator.html'] },
-      { href: 'partners.html', label: 'Partner with DCT', sections: [], pages: ['partners.html', 'corporate-training.html', 'b2b.html'] },
-      { href: 'blog.html', label: 'Tech Talk', sections: [], pages: ['blog.html', 'resources.html'] },
-      { href: 'about.html', label: 'About', sections: [], pages: ['about.html', 'team.html'] }
+      { href: 'hub/index.html', label: 'Online Courses', sections: ['hub'], pages: ['courses.html', 'programs.html', 'certifications.html'] },
+      { href: 'local-classes.html', label: 'Local Classes', sections: ['classes'], pages: ['local-classes.html'] },
+      { href: 'partners.html', label: 'Book Training', sections: [], pages: ['partners.html', 'corporate-training.html', 'b2b.html'] }
     ];
 
     nav.innerHTML = navItems.map(function (item) {
@@ -161,7 +158,16 @@
     var toggle = document.querySelector('header .mobile-menu-toggle, .mobile-menu-toggle');
     if (!toggle || !nav) return;
 
+    if (!nav.id) nav.id = 'dct-primary-navigation';
+    toggle.setAttribute('aria-controls', nav.id);
     toggle.setAttribute('aria-expanded', 'false');
+    nav.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+      }
+    });
 
     toggle.addEventListener('click', function () {
       var isOpen = nav.classList.toggle('is-open');
