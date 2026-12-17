@@ -1,5 +1,6 @@
 {
   "routes": [
+    {"route":"/team.html","redirect":"/about.html","statusCode":301},
     {"route":"/hub/source/*","statusCode":404,"headers":{"Cache-Control":"no-store"}},
     {"route":"/hub/quizzes/*","statusCode":404,"headers":{"Cache-Control":"no-store"}},
     {"route":"/hub/build/*","statusCode":404,"headers":{"Cache-Control":"no-store"}},
