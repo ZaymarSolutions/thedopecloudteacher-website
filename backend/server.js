@@ -1082,6 +1082,14 @@ app.post('/api/create-subscription', authenticateToken, async (req, res) => {
   }
 });
 
+
+app.use('/api/guides/checkout',rateLimit({windowMs:600000,max:15}));
+const guides=require('./digital-guides').setupGuides(app,db,stripe,require('./course-delivery-email').setupCourseDeliveryEmail({transporter}));
+console.log('Workbook readiness', ['glow','meals','journal'].filter(guides.ready));
+setInterval(()=>guides.tick().catch(()=>console.warn('Workbook queue unavailable')), 900000).unref();
+app.get('/api/admin/workbook-sales',authenticateToken,requireAdmin,(req,res)=>{
+ res.set('Cache-Control','private, no-store').json(db.prepare("SELECT sku,state,COUNT(*) AS orders,SUM(cents) AS gross_cents,SUM(delivered) AS delivery_accepted,SUM(optin) AS opted_in,SUM(reminders) AS reminders_sent FROM guide_orders_v1 GROUP BY sku,state").all());
+});
 const wellnessStripe=process.env.ASKDOGOOD_STRIPE_SECRET_KEY ? require('stripe')(process.env.ASKDOGOOD_STRIPE_SECRET_KEY) : null;
 const wellnessAccess=require('./wellness-access').setupWellnessAccess(app,db,wellnessStripe,{STRIPE_WEBHOOK_SECRET:process.env.ASKDOGOOD_STRIPE_WEBHOOK_SECRET});
 app.post('/api/askdogood/webhook',async(req,res)=>{
@@ -1114,6 +1122,11 @@ app.post('/api/webhook', async (req, res) => {
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
+  if (['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type) && event.data.object.metadata?.guideV1) {
+    if(event.data.object.payment_status!=='paid')return res.json({received:true});
+    try{await guides.fulfill(event.data.object.id);return res.json({received:true})}
+    catch{return res.status(503).json({error:'Workbook delivery pending'})}
+  }
   if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') && event.data.object.metadata?.guestCourseId) {
     try { await guestCheckout.sendClaimLink(event.data.object); return res.json({received:true}); }
     catch (_) { return res.status(503).json({error:'Guest access link delivery will be retried'}); }

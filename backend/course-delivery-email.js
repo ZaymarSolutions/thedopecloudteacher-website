@@ -10,9 +10,9 @@ function setupCourseDeliveryEmail({env=process.env,transporter,fetchImpl=globalT
  const apiReady=()=>typeof fetchImpl==='function'&&key?.startsWith('re_')&&mailbox.test(from||'');
  const smtpReady=()=>!!(transporter&&smtpFrom&&env.SMTP_USER&&env.SMTP_PASSWORD);
  const ready=()=>!!(apiReady()||smtpReady());
- async function send({to,text,orderId}){
+ async function send({to,text,orderId,subject='Open your DCT course'}){
   if(!mailbox.test(to||'')||!/^[-a-zA-Z0-9]{16,64}$/.test(orderId||''))throw new Error('Invalid course email request.');
-  const subject='Open your DCT course';
+  if(/[\r\n]/.test(subject))throw Error('Invalid subject');
   if(apiReady()){
    const response=await fetchImpl('https://api.resend.com/emails',{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),
