@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Digital workbooks | The Dope Cloud TeacHer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.58 system-ui,sans-serif}
+body.d{--bg:#f1f5fb;--ink:#102746;--accent:#155098;--gold:#ffcf64;--soft:#e6f1ff}
+body.a{--bg:#faf6ef;--ink:#183d32;--accent:#943e22;--gold:#ffcc99;--soft:#edf3eb}
+header,main,footer{margin:auto;width:min(100% - 32px,1020px)}header,.row,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;padding:18px 0}header img{width:128px;height:70px;object-fit:contain}a{color:var(--accent);font-weight:700}
+h1,h2,h3,p{margin:0 0 .68em}h1,h2,h3{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(2.1rem,5vw,3.7rem);max-width:21ch}h2{font-size:clamp(1.5rem,3vw,2.2rem)}.a h1,.a h2{font-family:Georgia,serif;font-weight:500}
+.hero,article,.panel{padding:clamp(20px,4vw,46px);border-radius:20px;background:white;margin-bottom:18px;border:1px solid #132e361a;overflow-wrap:anywhere}
+.hero{background:var(--ink);color:white}.hero p{max-width:64ch}.hero small{color:var(--gold)}small{color:var(--accent);display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.13em;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}.grid>*{min-width:0}
+button,.button,select,input{border:1px solid var(--ink);border-radius:10px;padding:11px 15px;background:white;font:inherit;color:var(--ink);max-width:100%}
+button,.button{display:inline-block;cursor:pointer;text-decoration:none;font-weight:700}button:hover,.button:hover{box-shadow:0 0 0 2px var(--gold)}.primary{background:var(--gold);color:#19252f;border-color:transparent}button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #ae5014;outline-offset:4px}
+label{display:block;margin:10px 0}input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);vertical-align:middle}
+.price{font-weight:800;font-size:2rem}.hint,footer{font-size:.92rem}footer{padding:12px 0 54px}
+blockquote,.soft{padding:18px;margin:14px 0;background:var(--soft);border-left:4px solid var(--accent);border-radius:4px}
+li{margin:.45em 0}ol,ul{padding-left:22px}article p{white-space:pre-wrap}article h3{margin-top:1.3em}
+.line{background:repeating-linear-gradient(transparent 0 30px,#9eaaa6 30px 31px);height:124px}
+.bar{padding:16px 0;justify-content:space-between}.bar select{max-width:min(100%,440px)}
+progress{width:100%;accent-color:var(--accent)}[hidden]{display:none!important}.shoprow{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;border-bottom:1px solid #d7dedb}
+.shoprow input[type=number]{width:100%;padding:6px}#out{font-weight:750}.sheet{break-before:page}#msg{font-weight:700}details{margin:12px 0}summary{cursor:pointer;font-weight:700}
+@media(max-width:720px){.grid{display:block}body{font-size:16px}.shoprow{grid-template-columns:1fr 85px}header img{width:98px}header{font-size:14px}}
+@media print{@page{margin:16mm}body{font:11pt/1.45 Georgia;color:#111;background:white}main,header{width:100%}.screen,footer,button,select,progress,header a{display:none!important}article,.hero,.panel{padding:0;background:white;color:#111;border:none}small,.hero small{color:#333}h1{font-size:28pt}h2{font-size:22pt}.line{height:155px;background:none;border-bottom:1px dotted #aaa}.shoprow{break-inside:avoid}.soft{background:transparent}h2,h3{break-after:avoid}article{break-inside:auto}}
+</style></head><body class="d"><header><img src="/logo.svg" alt="The Dope Cloud TeacHer"><a href="/">Back to The Dope Cloud TeacHer</a></header>
+<main><div id="msg" role="status">Opening the workbook shop…</div><div id="view"></div></main>
+<footer>Digital delivery by The Dope Cloud TeacHer · <a href="mailto:thedopecloudteacher@gmail.com">Get order help</a> · Please use your purchase email and keep your access link private.</footer>
+<script src="/workbooks.js?v=1"></script></body></html>
