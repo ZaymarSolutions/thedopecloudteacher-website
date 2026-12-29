@@ -1,0 +1,294 @@
+{
+  "updated": "2026-12-29",
+  "scope": "Selected publicly disclosed incidents; not a comprehensive or live telemetry feed.",
+  "incidents": [
+    {
+      "id": "google-2026-12-29",
+      "date": "2026-12-29",
+      "organization": "Google",
+      "sector": "Technology",
+      "region": "North America",
+      "location": "United States",
+      "status": "Organization disclosure",
+      "summary": "Google disclosed unauthorized access to an isolated AI-model testing environment and theft of model code. It reported no indication of customer, user or training data access or model tampering.",
+      "lesson": "Separate testing environments, enforce least privilege and verify access decisions.",
+      "source": "Google Security",
+      "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/"
+    },
+    {
+      "id": "ihh-2026-12-29",
+      "date": "2026-12-29",
+      "organization": "IHH Healthcare Singapore",
+      "sector": "Healthcare",
+      "region": "Asia-Pacific",
+      "location": "Singapore",
+      "status": "Organization statement via reporting",
+      "summary": "The healthcare group confirmed unauthorized access involving some website submissions and public information. It reported continued clinical operations.",
+      "lesson": "Protect web submissions, monitor access and communicate with affected people.",
+      "source": "CNA, reporting the organization's statement",
+      "url": "https://www.channelnewsasia.com/singapore/gleneagles-mount-elizabeth-parkway-east-hospital-data-breach-ihh-healthcare-6740831"
+    },
+    {
+      "id": "bandhan-2026-12-28",
+      "date": "2026-12-28",
+      "organization": "Bandhan Bank",
+      "sector": "Finance",
+      "region": "Asia-Pacific",
+      "location": "India",
+      "status": "Regulatory disclosure",
+      "summary": "The bank disclosed a cybersecurity incident. Its preliminary assessment reported banking operations and payment services were continuing; assessment remained underway.",
+      "lesson": "Monitor anomalous access and separate critical services from affected environments.",
+      "source": "Bank filing, National Stock Exchange of India",
+      "url": "https://nsearchives.nseindia.in/corporate/BANDHANBNK_28122026233042_SE_Disclosure_CyberAttack_28122026_sd.pdf"
+    },
+    {
+      "id": "vodafone-2026-12-27",
+      "date": "2026-12-27",
+      "organization": "Vodafone",
+      "sector": "Telecommunications",
+      "region": "Europe",
+      "location": "United Kingdom",
+      "status": "Organization statement via reporting",
+      "summary": "Vodafone reported unauthorized access to parts of its digital environment and limited customer information; communications services were reported unaffected.",
+      "lesson": "Contain affected environments and provide clear customer notification.",
+      "source": "Associated Press, reporting the organization's statement",
+      "url": "https://apnews.com/article/cc2facd4cbe91853f9dfa14572ae3614"
+    },
+    {
+      "id": "maryland-2026-12-11",
+      "date": "2026-12-11",
+      "organization": "Maryland unemployment insurance (BEACON)",
+      "sector": "Government",
+      "region": "North America",
+      "location": "Maryland, United States",
+      "status": "Government disclosure",
+      "summary": "Maryland declared a state of emergency in response to cyber incidents, including disruption of its unemployment insurance portal. The state subsequently announced alternative filing options.",
+      "lesson": "Plan continuity of public services, identity protections and coordinated incident response.",
+      "source": "Office of Governor Wes Moore",
+      "url": "https://governor.maryland.gov/news/press-releases/governor-moore-declares-state-emergency-protect-marylanders-against-recent-ai-driven-cyber-inc"
+    },
+    {
+      "id": "beebe-2026-12-11",
+      "date": "2026-12-11",
+      "organization": "Beebe Healthcare",
+      "sector": "Healthcare",
+      "region": "North America",
+      "location": "Delaware, United States",
+      "status": "Organization disclosure",
+      "summary": "The provider reported a cyber incident involving a Microsoft vulnerability and limited patient-care disruption. Services returned to normal and initial findings had not identified data theft.",
+      "lesson": "Prioritize patching and continuity planning; verify recovery before declaring an incident closed.",
+      "source": "Beebe Healthcare",
+      "url": "https://www.beebehealthcare.org/news-release/beebe-healthcare-provides-community-update-cybersecurity-incident"
+    },
+    {
+      "id": "nhn-2026-12-08",
+      "date": "2026-12-08",
+      "organization": "NHN Cloud",
+      "sector": "Technology",
+      "region": "Asia-Pacific",
+      "location": "South Korea",
+      "status": "Organization statement via reporting",
+      "summary": "Reporting on the cloud provider's notice described malware affecting its infrastructure in connection with NVIDIA GPU software. The provider reported no evidence of sensitive data theft at the time. This was not a disclosure that NVIDIA itself was breached.",
+      "lesson": "Inventory and maintain GPU software and cloud workloads; use layered monitoring and isolation.",
+      "source": "TechRadar, reporting NHN Cloud's notice",
+      "url": "https://www.techradar.com/pro/security/nhn-cloud-hit-with-malware-through-a-vulnerability-in-nvidia-gpu-software-but-korean-cloud-provider-says-no-data-stolen"
+    }
+  ],
+  "watch": [
+    {
+      "title": "NemesIIS",
+      "description": "Unit 42 documented active exploitation and ransomware activity. This is a threat advisory, not an independent named-organization incident or a forecast.",
+      "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
+      "source": "Unit 42 research, updated Dec 12"
+    }
+  ],
+  "outlook": [
+    {
+      "id": "forecast-1",
+      "title": "Identity storm",
+      "rationale": "Credential misuse and deceptive messages remain relevant to public disclosures.",
+      "signal": "Reports of unusual account access, impersonation and suspicious sign-ins.",
+      "scenarios": [
+        {
+          "title": "Identity hardening",
+          "controls": "Phishing-resistant MFA, conditional access, privileged identity management",
+          "example": "Entra ID Conditional Access + PIM; or Okta + privileged access management"
+        },
+        {
+          "title": "Email and messaging defense",
+          "controls": "Email security, domain authentication, user reporting, out-of-band verification",
+          "example": "Defender for Office 365 or Proofpoint + DMARC + approved reporting workflow"
+        },
+        {
+          "title": "Compromised account response",
+          "controls": "Session revocation, identity monitoring, incident triage, human approvals",
+          "example": "Entra ID Protection + Defender XDR + Sentinel; or equivalent IAM/SIEM"
+        }
+      ]
+    },
+    {
+      "id": "forecast-2",
+      "title": "Cloud exposure",
+      "rationale": "Cloud and AI testing environments feature in recent disclosures.",
+      "signal": "Vendor advisories, configuration drift, anomalous workload access.",
+      "scenarios": [
+        {
+          "title": "Configuration drift",
+          "controls": "Cloud posture management, policy enforcement, least privilege",
+          "example": "Defender for Cloud + Azure Policy; or AWS Security Hub + Config"
+        },
+        {
+          "title": "Vulnerable workload",
+          "controls": "Asset inventory, vulnerability scanning, patch process, workload detection",
+          "example": "Defender Vulnerability Management + Defender for Cloud; or Qualys + EDR"
+        },
+        {
+          "title": "Unexpected cloud activity",
+          "controls": "Central logging, workload isolation, incident response, evidence preservation",
+          "example": "Sentinel + Defender XDR + approved cloud incident workflow; or equivalent SIEM/SOAR"
+        }
+      ]
+    },
+    {
+      "id": "forecast-3",
+      "title": "Business disruption",
+      "rationale": "Verified incidents show essential services can be interrupted.",
+      "signal": "Public reports of downtime, extortion, recovery and service continuity.",
+      "scenarios": [
+        {
+          "title": "Ransomware prevention",
+          "controls": "Endpoint protection, identity hardening, segment critical services",
+          "example": "Defender for Endpoint or CrowdStrike Falcon + MFA + network segmentation"
+        },
+        {
+          "title": "Availability loss",
+          "controls": "Immutable/offline backups, disaster recovery, tested restoration",
+          "example": "Azure Backup with immutability or equivalent backup + documented recovery plan"
+        },
+        {
+          "title": "Coordinated response",
+          "controls": "Incident command, EDR isolation, logging, recovery drills",
+          "example": "Defender XDR + Sentinel + approved escalation and business continuity plan"
+        }
+      ]
+    },
+    {
+      "id": "forecast-4",
+      "title": "AI impersonation",
+      "rationale": "Public warnings document AI-assisted impersonation and fraud.",
+      "signal": "Reported synthetic voice, video, text or messages attempting to establish false trust.",
+      "scenarios": [
+        {
+          "title": "Consumer-facing fraud",
+          "controls": "Out-of-band verification, trusted contact directory, phishing reporting",
+          "example": "Verified callback procedure + email authentication + consumer education"
+        },
+        {
+          "title": "Workplace approvals",
+          "controls": "Two-person approval for sensitive transactions, phishing-resistant MFA, audit trail",
+          "example": "Entra ID + approval workflows + finance controls + Sentinel"
+        },
+        {
+          "title": "High-trust misinformation",
+          "controls": "Source verification, provenance where available, factual correction workflow",
+          "example": "Approved fact-checking sources + content review + communications response plan"
+        }
+      ]
+    },
+    {
+      "id": "forecast-5",
+      "title": "Third-party dependency",
+      "rationale": "NHN Cloud reporting illustrates exposure associated with vendor software.",
+      "signal": "Vendor notices, dependency advisories and publicly disclosed supplier incidents.",
+      "scenarios": [
+        {
+          "title": "Software changes",
+          "controls": "Dependency inventory, signed artifacts, approved versions and patch controls",
+          "example": "GitHub Dependabot or SCA scanner + artifact signing + change control"
+        },
+        {
+          "title": "Vendor access",
+          "controls": "Time-limited privileged access, approved vendor accounts, audit logging",
+          "example": "Entra PIM + access reviews + SIEM; or equivalent PAM"
+        },
+        {
+          "title": "Supply interruption",
+          "controls": "Alternative service paths, vendor incident communications, contract and continuity review",
+          "example": "Vendor risk management + backup providers + tabletop exercises"
+        }
+      ]
+    },
+    {
+      "id": "forecast-6",
+      "title": "Sensitive data protection",
+      "rationale": "Organizations have reported unauthorized access to information of varying scope.",
+      "signal": "Public breach notifications, unexpected sharing activity and policy violations.",
+      "scenarios": [
+        {
+          "title": "Accidental exposure",
+          "controls": "Data classification, least privilege, DLP, retention policies",
+          "example": "Microsoft Purview + Entra access reviews; or equivalent DLP"
+        },
+        {
+          "title": "Suspected data access",
+          "controls": "Audit logs, anomaly detection, incident triage and preservation",
+          "example": "Purview Audit + Defender XDR + SIEM"
+        },
+        {
+          "title": "Public notification",
+          "controls": "Privacy/legal review, affected-person support, documented communications",
+          "example": "Incident response plan + privacy team + approved notification channels"
+        }
+      ]
+    },
+    {
+      "id": "forecast-7",
+      "title": "AI agent guardrails",
+      "rationale": "More capable AI workflows introduce consequential permissions and automation risks.",
+      "signal": "Unexpected actions, excessive permissions, or failed human approval checks in authorized environments.",
+      "scenarios": [
+        {
+          "title": "Agent permissions",
+          "controls": "Scoped tool identities, least privilege, sandboxed environments",
+          "example": "Entra workload identity + Azure RBAC + isolated testing environment"
+        },
+        {
+          "title": "Tool and data boundaries",
+          "controls": "Allowlisted tools, sensitive-data controls, output validation",
+          "example": "API gateway + policy enforcement + Purview or equivalent DLP"
+        },
+        {
+          "title": "Autonomous workflow anomaly",
+          "controls": "Human approval gates, kill switch, logs, rollback and alerting",
+          "example": "Approval workflow + Sentinel or equivalent SIEM + independently enforced stop controls"
+        }
+      ]
+    },
+    {
+      "id": "forecast-8",
+      "title": "Compound weather",
+      "rationale": "Multiple incident categories may coincide; one control cannot address all risks.",
+      "signal": "Correlated identity, endpoint and cloud alerts or concurrent service interruption.",
+      "scenarios": [
+        {
+          "title": "Identity and endpoint",
+          "controls": "Identity risk protection, endpoint detection, correlated incidents",
+          "example": "Entra ID + Defender XDR + Sentinel; or equivalent IAM, EDR, SIEM"
+        },
+        {
+          "title": "Cloud and data",
+          "controls": "Cloud posture, workload protection, DLP and audit logs",
+          "example": "Defender for Cloud + Purview + Sentinel"
+        },
+        {
+          "title": "Cross-system continuity",
+          "controls": "Human-led incident command, recovery drills, segmented backups, multi-team communication",
+          "example": "XDR + SIEM + backup/DR + documented incident command"
+        }
+      ]
+    }
+  ],
+  "forecastNote": "DCT Cyber Weather is an educational pattern-spotting exercise. These dated conditional scenarios are not probabilities, confirmed events, named-target predictions or forecasts of specific victims. A coincidence is not evidence of prediction accuracy. Review the original forecast on the review date and record supported, contradicted, or inconclusive outcomes; do not silently rewrite it.",
+  "outlookIssued": "2026-12-29",
+  "reviewDue": "2027-01-12"
+}
