@@ -1,23 +1,4 @@
-/* DCT illustrated educator: optional, in-flow, page-aware guidance. */
-(function () {
-  'use strict';
-  if (window.__dctCharacterLoaded) return;
-  window.__dctCharacterLoaded = true;
-  const art = '/images/characters/dct-character-course-art.png';
-  // Character-only crops of the existing approved 3x3 artwork.
-  const looks = {
-    executive: '282 8 220 320',
-    casual: '797 8 222 320',
-    security: '1305 8 220 320',
-    governance: '280 351 220 320',
-    community: '723 351 295 320',
-    creative: '1304 351 220 320',
-    cloud: '280 686 220 320',
-    detective: '790 686 225 320',
-    visionary: '1300 686 225 320'
-  };
-  // Content is a curated library, not individualized tracking or a chatbot.
-  const tips = {
+(function(){'use strict';if(window.__dctCharacterLoaded)return;window.__dctCharacterLoaded=true;  const tips = {
     welcome: [['executive','You belong in tech. You do not have to know everything to get started.','Find your starting point','/hub/index.html'],['casual','Now, who told you the cloud was complicated? Start with one concept, then put it to work.','Explore a free lesson','/hub/index.html'],['visionary','Technology should open doors, not stand in front of them.','Explore community programs','/partners.html']],
     courses: [['casual','Pick one skill. Practice it. Then come back for the next one.','Browse the courses','/hub/index.html#courses'],['cloud','Cloud computing is renting computing resources when you need them. Start with the basics.','Preview Cloud 101','/hub/courses/cloud-fundamentals-101.html'],['executive','A certificate is a milestone. Being able to explain what you learned is a skill.','Try a practice activity','/practice-lab.html']],
     cloud: [['cloud','Before you build, ask what problem you are solving and what it will cost.','Explore the Practice Lab','/practice-lab.html'],['executive','Assess. Design. Secure. Deploy. Validate. Good architecture starts with good questions.','Explore cloud learning','/hub/index.html']],
@@ -45,31 +26,20 @@
       if (/ai-901|ai-fundamentals/.test(name)) return 'ai';
       if (/cloud-fundamentals|az-900|az-104|az-305/.test(name)) return 'cloud';
     }
-    return null;
+    return 'editorial';
   }
-  function start() {
-    const path=location.pathname.toLowerCase(), group=context(path), main=document.querySelector('main');
-    if (!group || !main || document.querySelector('[data-dct-character-tip]')) return;
-    // Show on landing and course hub; occasionally elsewhere. No storage or timer.
-    if (group !== 'welcome' && group !== 'courses' && Math.random() > 0.72) return;
-    const list=tips[group]; let index=Math.floor(Math.random()*list.length);
-    const css=document.createElement('style');
-    css.textContent='.dct-character-tip{box-sizing:border-box;display:grid;grid-template-columns:minmax(96px,160px) minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,24px);max-width:940px;width:calc(100% - 24px);margin:32px auto!important;padding:16px!important;background:#f1f7ff!important;border:1px solid #bfd6ed!important;border-radius:18px;color:#102743!important;box-shadow:0 8px 24px #1027430c;font-family:inherit}.dct-character-tip svg{display:block;width:100%;height:146px;border-radius:12px;overflow:hidden;background:#dbeafe}.dct-character-tip p{color:#183652!important;margin:4px 0 10px!important;line-height:1.5;font-size:1rem}.dct-character-tip .dct-tip-label{font-size:.75rem;font-weight:800;letter-spacing:.08em;color:#165b91!important;text-transform:uppercase}.dct-character-tip .dct-tip-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}.dct-character-tip a,.dct-character-tip button{color:#12487e!important;text-decoration:underline;font:inherit;font-weight:700;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;min-height:44px;padding:8px 0!important}.dct-character-tip a:focus-visible,.dct-character-tip button:focus-visible{outline:3px solid #1267cf;outline-offset:3px}.dct-character-tip .dct-tip-copy{min-width:0}@media(max-width:480px){.dct-character-tip{grid-template-columns:86px minmax(0,1fr);padding:12px!important;gap:12px}.dct-character-tip svg{height:112px}.dct-character-tip .dct-tip-actions{gap:0 12px}}';
-    document.head.appendChild(css);
-    const box=document.createElement('aside');box.className='dct-character-tip';box.dataset.dctCharacterTip='';box.setAttribute('aria-label','A tip from the illustrated DCT educator');
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('preserveAspectRatio','xMidYMid slice');
-    const img=document.createElementNS('http://www.w3.org/2000/svg','image');img.setAttribute('href',art);img.setAttribute('width','1536');img.setAttribute('height','1024');svg.appendChild(img);
-    const copy=document.createElement('div');copy.className='dct-tip-copy';
-    const label=document.createElement('p');label.className='dct-tip-label';label.textContent='A little DCT wisdom';
-    const quote=document.createElement('p');quote.setAttribute('aria-live','polite');
-    const actions=document.createElement('div');actions.className='dct-tip-actions';
-    const link=document.createElement('a'), next=document.createElement('button'), dismiss=document.createElement('button');
-    next.type='button';next.textContent='Another tip';dismiss.type='button';dismiss.textContent='Hide tip';
-    actions.append(link,next,dismiss);copy.append(label,quote,actions);box.append(svg,copy);
-    function render(){const [look,message,cta,url]=list[index];svg.setAttribute('viewBox',looks[look]);quote.textContent=message;link.textContent=cta;link.href=url;}
-    next.addEventListener('click',()=>{index=(index+1)%list.length;render();});
-    dismiss.addEventListener('click',()=>{box.hidden=true;box.style.display='none';});
-    render();main.appendChild(box);
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})();
+
+function start(){if(document.querySelector('[data-dct-character-guide]')||/checkout|enroll|claim-course|login|admin\.html|dashboard|verify\.html/.test(location.pathname))return;const list=tips[context(location.pathname.toLowerCase())]||tips.editorial;let index=0;const css=document.createElement('style');css.textContent=`
+body .dct-guide{position:fixed!important;right:max(14px,env(safe-area-inset-right))!important;bottom:max(14px,env(safe-area-inset-bottom))!important;z-index:1000!important;font:600 14px/1.5 system-ui,sans-serif!important;display:flex!important;align-items:flex-end!important;flex-direction:column!important;gap:10px!important;max-width:calc(100vw - 28px)!important}
+body .dct-guide [hidden]{display:none!important}
+body .dct-guide .dct-guide-launch{display:flex!important;align-items:center!important;gap:9px!important;background:#123252!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:2px solid #78cbff!important;border-radius:40px!important;padding:4px 14px 4px 4px!important;box-shadow:0 5px 22px #10274344!important;font:750 13px/1.2 system-ui!important;cursor:pointer!important;min-height:52px!important;animation:dct-guide-arrive .65s ease-out 1!important}
+body .dct-guide .dct-guide-avatar{display:block!important;width:48px!important;height:48px!important;flex:none!important;border-radius:50%!important;background:#e2effb url('/images/characters/dct-character-course-art.png') no-repeat!important;background-size:409.6px 273.07px!important;background-position:-211px -1px!important;border:2px solid white!important}
+body .dct-guide .dct-guide-panel{box-sizing:border-box!important;width:min(335px,calc(100vw - 28px))!important;max-height:min(70vh,470px)!important;overflow:auto!important;background:#fff!important;color:#102743!important;border:1px solid #bcd3e8!important;border-radius:16px!important;padding:16px!important;box-shadow:0 8px 36px #10274333!important;text-align:left!important}
+body .dct-guide .dct-guide-panel p{color:#102743!important;-webkit-text-fill-color:#102743!important;line-height:1.55!important;margin:6px 0 12px!important;font-size:15px!important}
+body .dct-guide .dct-guide-panel strong{color:#123252!important;-webkit-text-fill-color:#123252!important;font-size:16px!important}
+body .dct-guide .dct-guide-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+body .dct-guide .dct-guide-actions a,body .dct-guide .dct-guide-actions button{display:inline-flex!important;align-items:center!important;min-height:44px!important;border-radius:8px!important;text-decoration:none!important;background:#edf5fc!important;color:#12487e!important;-webkit-text-fill-color:#12487e!important;border:1px solid #adc9e2!important;padding:6px 10px!important;font:700 13px/1.4 system-ui!important;cursor:pointer!important}
+body .dct-guide button:focus-visible,body .dct-guide a:focus-visible{outline:3px solid #c99542!important;outline-offset:3px!important}
+@keyframes dct-guide-arrive{0%{transform:translateY(10px);opacity:0}70%{transform:translateY(-3px);opacity:1}100%{transform:translateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){body .dct-guide .dct-guide-launch{animation:none!important}}@media(max-width:480px){body .dct-guide .dct-guide-launch{padding:3px!important}body .dct-guide .dct-guide-launch span:last-child{display:none!important}}@media print{body .dct-guide{display:none!important}}`;document.head.append(css);
+const root=document.createElement('aside');root.dataset.dctCharacterGuide='';root.className='dct-guide';root.setAttribute('aria-label','DCT learning guide');root.innerHTML='<div id="dct-guide-panel" class="dct-guide-panel" hidden><strong>A little DCT wisdom</strong><p aria-live="polite"></p><div class="dct-guide-actions"><a></a><button type="button" data-next>Another tip</button><button type="button" data-close>Close</button></div></div><button type="button" class="dct-guide-launch" aria-label="Open a tip from your Dope Cloud Teacher" aria-controls="dct-guide-panel" aria-expanded="false"><span class="dct-guide-avatar" aria-hidden="true"></span><span>Hey, you! Need a tip?</span></button>';document.body.append(root);const panel=root.querySelector('.dct-guide-panel'),button=root.querySelector('.dct-guide-launch'),quote=panel.querySelector('p'),link=panel.querySelector('a');const render=()=>{const [,message,cta,url]=list[index];quote.textContent=message;link.textContent=cta;link.href=url};const open=state=>{panel.hidden=!state;button.setAttribute('aria-expanded',String(state));if(!state)button.focus()};button.addEventListener('click',()=>open(panel.hidden));panel.querySelector('[data-next]').addEventListener('click',()=>{index=(index+1)%list.length;render()});panel.querySelector('[data-close]').addEventListener('click',()=>open(false));root.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});render()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start()})();

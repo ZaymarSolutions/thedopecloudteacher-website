@@ -33,6 +33,7 @@
   }
 
   function findPrimaryNav() {
+    if(document.querySelector('[data-dct-brand-shell]')) return null;
     var preferred = Array.prototype.slice.call(document.querySelectorAll('header .nav-links, .site-nav__links, .professional-nav .nav-links, .header-container .nav-links, .header-inner .nav-links, .nav-links'));
     var preferredMatch = preferred.find(function (node) {
       if (!node) return false;
@@ -99,6 +100,7 @@
   }
 
   function initBrandLogo() {
+    if(document.querySelector('[data-dct-brand-shell]')) return;
     var logoSrc = sitePath('logo.svg?v=20260705c');
     document.querySelectorAll('.logo-img, .pg-home img, .dct-workshop-brand img, .logo img').forEach(function (img) {
       if (!img) return;
@@ -135,6 +137,7 @@
     var section = parts[0] || 'home';
     var currentPage = (parts.length ? parts[parts.length - 1] : 'index.html').split('?')[0] || 'index.html';
     var navItems = [
+      { href: '', label: 'Home', sections: ['home'], pages: [] },
       { href: 'hub/index.html', label: 'Online Courses', sections: ['hub'], pages: ['courses.html', 'programs.html', 'certifications.html'] },
       { href: 'local-classes.html', label: 'Local Classes', sections: ['classes'], pages: ['local-classes.html'] },
       { href: 'partners.html', label: 'Book Training', sections: [], pages: ['partners.html', 'corporate-training.html', 'b2b.html'] }
@@ -374,4 +377,4 @@
 
 
 /* Load page-aware DCT character guidance without blocking core navigation. */
-(function(){if(document.querySelector('script[src*="dct-character-tips.js"]'))return;var s=document.createElement('script');s.src='/js/dct-character-tips.js?v=20261125';s.defer=true;(document.head||document.documentElement).appendChild(s);})();
+(function(){if(document.querySelector('script[src*="dct-character-tips.js"]'))return;var s=document.createElement('script');s.src='/js/dct-character-tips.js?v=20261229-brand';s.defer=true;(document.head||document.documentElement).appendChild(s);})();
