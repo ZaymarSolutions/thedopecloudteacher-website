@@ -70,7 +70,13 @@ body.dct-home{background:#102743;color:#eef6ff} .dct-home .home-hero,.dct-home .
 .dct-home .mission-original-offers{max-width:1180px;margin:1.5rem auto;padding:0 1.25rem}
 @media(max-width:900px){.dct-home .mission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dct-home .mission-reality .mission-wrap,.dct-home .mission-practice .mission-wrap{grid-template-columns:1fr;gap:1rem}.dct-home .mission-hero{grid-template-columns:1fr}.dct-home .mission-hero h1{max-width:19ch}.dct-home .mission-photo img{aspect-ratio:16/9}}
 @media(max-width:470px){.dct-home .mission-grid{grid-template-columns:1fr}.dct-home .mission-card:last-child{grid-column:auto}.dct-home .mission-hero h1{font-size:clamp(2.5rem,12vw,3.2rem)}.dct-home .mission-button{width:100%}.dct-home .mission-wrap{width:calc(100% - 2rem)}}
-</style></head>
+</style><style id="dct-mission-accessibility">
+body.dct-home #mission-title,body.dct-home #practice-title,body.dct-home #why-now-title,body.dct-home .mission-reality h3 {color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;opacity:1!important}
+body.dct-home #mission-title span {color:#f4c879!important;-webkit-text-fill-color:#f4c879!important;opacity:1!important}
+body.dct-home .mission-practice .mission-quote,body.dct-home .mission-practice p,body.dct-home .mission-practice li {color:#e5eef9!important;-webkit-text-fill-color:#e5eef9!important;opacity:1!important}
+body.dct-home .mission-guardrails h2,body.dct-home .mission-guardrails h3 {color:#102743!important;-webkit-text-fill-color:#102743!important}
+</style>
+</head>
 <body class="dct-home">
   <header>
     <div class="header-container">
@@ -79,6 +85,7 @@ body.dct-home{background:#102743;color:#eef6ff} .dct-home .home-hero,.dct-home .
         <span class="home-brand">The Dope Cloud TeacHer</span>
       </a>
       <nav class="nav-links" id="home-nav" data-standardized="true" aria-label="Main navigation">
+        <a href="/" aria-current="page">Home</a>
         <a href="/hub/index.html">Online Courses</a>
         <a href="/local-classes.html">Local Classes</a>
         <a href="/partners.html">Book Training</a>
